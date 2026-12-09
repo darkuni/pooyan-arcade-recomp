@@ -95,9 +95,14 @@ func NewGfx(r []byte, tiles, sprites []byte) *Gfx {
 	return g
 }
 
-// Render draws the frame into dst (RawW x RawH, unrotated: the way the
-// hardware scans it).
-func (b *Board) Render(g *Gfx, dst *image.RGBA) {
+// Render draws the frame into dst (RawW x RawH, unrotated).
+func (b *Board) Render(g *Gfx, dst *image.RGBA) { b.render(g, dst, false) }
+
+// RenderHUD draws the frame without sprites (and anything else that moves
+// over the read-outs), for lifting the HUD into the side bars.
+func (b *Board) RenderHUD(g *Gfx, dst *image.RGBA) { b.render(g, dst, true) }
+
+func (b *Board) render(g *Gfx, dst *image.RGBA, hud bool) {
 	for row := 0; row < 32; row++ {
 		for col := 0; col < 32; col++ {
 			i := row*32 + col
@@ -129,6 +134,9 @@ func (b *Board) Render(g *Gfx, dst *image.RGBA) {
 		}
 	}
 	s0, s1 := &b.SpriteRAM[0], &b.SpriteRAM[1]
+	if hud {
+		return
+	}
 	for offs := 0x10; offs < 0x40; offs += 2 {
 		sx := int(s0[offs])
 		code := int(s0[offs+1]) % 64

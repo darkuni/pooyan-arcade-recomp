@@ -36,53 +36,48 @@ func bar(dst *image.RGBA, x, y, w int, frac float64, c color.RGBA) {
 	}
 }
 
-// DrawPanels draws the Pooyan+ read-outs in the side bars of the widescreen
-// picture: this game on the left, all time on the right.
+// DrawPanels draws the POOYAN+ read-outs in the side bars of the widescreen
+// picture, between the game's own read-outs: this game on the left, all
+// time on the right.
 func DrawPanels(dst *image.RGBA, t *Tracker) {
-	const lx, rx = 6, video.RightX + 6
-	w := video.SideW - 12
-	y := 8
+	const lx, rx = 5, video.RightX + 5
+	const w = video.SideW - 11
+	y := 0
 	line := func(x int, label, val string, c color.RGBA) {
 		DrawText(dst, x, y, label, ColLabel, 1)
 		DrawText(dst, x+w-TextWidth(val, 1), y, val, c, 1)
-		y += 10
+		y += 7
 	}
-	DrawText(dst, lx, y, "POOYAN+", colPink, 2)
-	y += 18
-	DrawText(dst, lx, y, "THIS GAME", ColHot, 1)
-	y += 12
-	g := t.Game
-	if !t.Active {
-		DrawText(dst, lx, y, "INSERT COIN", ColDim, 1)
-		y += 12
+	head := func(x int, s string, c color.RGBA) {
+		DrawText(dst, x, y, s, c, 1)
+		y += 9
 	}
-	line(lx, "SCORE", num(t.Score), ColValue)
+	g, l := t.Game, t.Life
+	y = video.LeftTop
+	head(lx, "POOYAN+", colPink)
+	if t.Active {
+		head(lx, "THIS GAME", ColHot)
+	} else {
+		head(lx, "INSERT COIN", ColDim)
+	}
 	line(lx, "ARROWS", num(g.Arrows), ColValue)
 	line(lx, "WOLVES", num(g.Wolves), ColValue)
 	line(lx, "ACCURACY", pct(Accuracy(g)), ColValue)
-	y += 6
 	if t.Active {
-		DrawText(dst, lx, y, "WOLVES LEFT", ColLabel, 1)
-		v := num(t.WolvesLeft)
-		DrawText(dst, lx+w-TextWidth(v, 1), y, v, ColHot, 1)
-		y += 9
+		y += 4
+		line(lx, "WOLVES LEFT", num(t.WolvesLeft), ColHot)
 		bar(dst, lx, y, w, 1-float64(t.WolvesLeft)/32, colPink)
 	}
 
-	y = 26
-	DrawText(dst, rx, y, "ALL TIME", ColHot, 1)
-	y += 12
-	l := t.Life
+	y = video.RightTop
+	head(rx, "ALL TIME", ColHot)
 	line(rx, "GAMES", num(l.Games), ColValue)
-	line(rx, "BEST SCORE", num(l.BestScore), ColHot)
+	line(rx, "BEST", num(l.BestScore), ColHot)
 	line(rx, "ARROWS", num(l.Arrows), ColValue)
 	line(rx, "WOLVES", num(l.Wolves), ColValue)
 	line(rx, "ACCURACY", pct(Accuracy(l)), ColValue)
 	line(rx, "BEST GAME", pct(l.BestAcc), ColValue)
-	y += 4
-	DrawText(dst, rx, y, "BEST GAME: 20+", ColDim, 1)
-	y += 9
-	DrawText(dst, rx, y, "ARROWS SHOT", ColDim, 1)
+	DrawText(dst, rx, y, "(20+ ARROWS)", ColDim, 1)
 }
 
 // DrawToast shows a short message at the bottom centre of a picture.
