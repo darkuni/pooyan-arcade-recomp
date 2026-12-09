@@ -12,7 +12,7 @@ import (
 // RAM the tracker reads (offsets into work RAM at 0x8800).
 const (
 	ramPlaying    = 0x006 // 1 in a game, 0 in the attract demo
-	ramScore      = 0x0a2 // player 1 score, 3 bytes BCD, high byte first
+	ramScore      = 0x0a2 // player 1 score, 3 bytes BCD, low byte first
 	ramWolvesLeft = 0x101 // wolves still to beat in the round
 	soundArrow    = 0x01  // the sound command for an arrow shot
 )
@@ -77,7 +77,7 @@ func (t *Tracker) Frame() {
 	if !playing {
 		return
 	}
-	t.Score = bcd(r[ramScore])*10000 + bcd(r[ramScore+1])*100 + bcd(r[ramScore+2])
+	t.Score = bcd(r[ramScore+2])*10000 + bcd(r[ramScore+1])*100 + bcd(r[ramScore])
 	left := int(r[ramWolvesLeft])
 	if d := t.prevLeft - left; d > 0 && d <= 4 {
 		t.Game.Wolves += d
